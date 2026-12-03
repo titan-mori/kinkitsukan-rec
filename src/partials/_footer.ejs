@@ -23,8 +23,13 @@
       </a>
       <nav class="l-footer__nav" aria-label="フッターナビゲーション">
         <ul class="l-footer__nav-list">
-          <% site.nav.forEach((item) => { %>
+          <%# 「港湾倉庫作業員という仕事」は独立させず、募集要項の上に置く %>
+          <% const special = site.nav.find((item) => item.key === 'special'); %>
+          <% site.nav.filter((item) => item.key !== 'special').forEach((item) => { %>
             <li class="l-footer__nav-item">
+              <% if (item.key === 'requirements' && special) { %>
+                <a class="l-footer__nav-link l-footer__nav-link--special" href="<%= root %><%= special.href %>">港湾倉庫作業員<br class="u-pc-only">という仕事</a>
+              <% } %>
               <a class="l-footer__nav-link" href="<%= root %><%= item.href %>"><%= item.label %></a>
               <% if (item.children.length) { %>
                 <ul class="l-footer__sub">

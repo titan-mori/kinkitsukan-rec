@@ -106,11 +106,20 @@
       display: block;
       margin-right: 46px;
     }
+
+    // 1024〜1199px：項目が2行に折り返さないよう、ナビ右の余白・項目間・文字を詰める
+    @media (min-width: $bp-nav) and (max-width: 1199.98px) {
+      margin-right: 24px;
+    }
   }
 
   &__list {
     display: flex;
     gap: 24px;
+
+    @media (min-width: $bp-nav) and (max-width: 1199.98px) {
+      gap: 16px;
+    }
   }
 
   // ホバー：下線が左から伸びる → 離すと左側から縮んで右端で消える（Figma 831:1526）
@@ -122,7 +131,16 @@
     font-size: rem(14);
     font-weight: 700;
     line-height: 1.4;
+    white-space: nowrap;
     transition: color 0.3s;
+
+    @media (min-width: $bp-nav) and (max-width: 1099.98px) {
+      font-size: rem(12);
+    }
+
+    @media (min-width: 1100px) and (max-width: 1199.98px) {
+      font-size: rem(13);
+    }
 
     &::after {
       position: absolute;

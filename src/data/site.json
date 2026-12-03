@@ -16,6 +16,7 @@
         { "label": "営業", "href": "jobs/#job04" }
       ]
     },
+    { "key": "special", "label": "港湾倉庫作業員という仕事", "href": "jobs/special/", "children": [] },
     {
       "key": "interview",
       "label": "人を知る",

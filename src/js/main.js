@@ -403,13 +403,22 @@ function initJobsNav() {
 
 /**
  * TOP MV：昼 → 夕方 → 夜 をフェードでループ（雲の流れは CSS）
- *  - 昼は HTML で読み込み済み。次のシーンは表示中に先読みし、読み込み完了を待ってからフェード（白抜け防止）
+ *  - 最初のシーンは閲覧者のローカル時刻で決定（index.html のインラインと同じ境界）
+ *  - 開始シーンは HTML／インラインで読み込み済み。次のシーンは表示中に先読みし、読み込み完了を待ってからフェード（白抜け防止）
  *  - MV が画面外・タブ非表示の間はループと雲を止める
- *  - 視差効果を減らす設定の場合は昼のまま切り替えない
+ *  - 視差効果を減らす設定の場合は開始シーンのまま切り替えない
  */
 const MV_ORDER = ['day', 'dusk', 'night']; // ループする順番
-const MV_HOLD = 8; // 1つの時間帯を表示しておく秒数
+const MV_HOLD = 4; // 1つの時間帯を表示しておく秒数
 const MV_FADE = 3; // 切り替えのフェード秒数（_top.scss の --mv-fade と合わせる）
+
+/** ローカル時刻 → 開始シーン。day: 5–16 / dusk: 17–19 / night: 20–4（index.html インラインと揃える） */
+function getInitialMvScene() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 17) return 'day';
+  if (h >= 17 && h < 20) return 'dusk';
+  return 'night';
+}
 
 function initMvScenes() {
   const root = document.querySelector('[data-mv-scenes]');
@@ -419,7 +428,17 @@ function initMvScenes() {
     [...root.querySelectorAll('[data-scene]')].map((el) => [el.dataset.scene, el]),
   );
   const loading = {};
-  let current = root.querySelector('.is-active')?.dataset.scene ?? MV_ORDER[0];
+  const start = getInitialMvScene();
+
+  // インライン未実行時（またはズレ）でも開始シーンを合わせる
+  Object.entries(scenes).forEach(([name, el]) => {
+    const on = name === start;
+    el.classList.toggle('is-active', on);
+    el.classList.toggle('is-leaving', false);
+    if (!on) el.classList.remove('is-ready');
+  });
+
+  let current = start;
   let timer = null;
   let visible = true;
 
@@ -473,6 +492,7 @@ function initMvScenes() {
   document.addEventListener('visibilitychange', update);
   reducedMotion.addEventListener('change', update);
 
+  loadScene(start);
   if (!reducedMotion.matches) loadScene(nextOf(current));
 }
 

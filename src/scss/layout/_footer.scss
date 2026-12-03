@@ -152,6 +152,17 @@
     }
   }
 
+  // SP：半分の列幅では折り返すため1行に固定（右の列がその分だけ広がる）
+  &__nav-link--special {
+    margin-bottom: svw(30);
+    white-space: nowrap;
+
+    @include mq(pc) {
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+  }
+
   &__sub {
     display: grid;
     gap: svw(12);

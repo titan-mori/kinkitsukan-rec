@@ -7,9 +7,6 @@
     { src: 'top/gallery_03.webp', alt: 'ギャラリー03' },
     { src: 'top/gallery_04.webp', alt: 'ギャラリー04' },
     { src: 'top/gallery_05.webp', alt: 'ギャラリー05' },
-    { src: 'top/gallery_06.webp', alt: 'ギャラリー06' },
-    { src: 'top/gallery_07.webp', alt: 'ギャラリー07' },
-    { src: 'top/gallery_08.webp', alt: 'ギャラリー08' },
   ];
 
   const jobs = [
@@ -39,7 +36,8 @@
 
   <%# ===== MV ===== %>
   <section class="p-top-mv" data-mv>
-    <%# 昼→夕方→夜をフェードでループ＋雲が流れる（main.js initMvScenes）。昼だけ HTML で読み込み、夕方・夜は data-src を JS で先読み %>
+    <%# 昼→夕方→夜をフェードでループ＋雲が流れる（main.js initMvScenes）。
+         初期表示は閲覧者のローカル時刻で決定（下のインライン → main.js）。HTML 既定は昼（no-JS 用） %>
     <div class="p-top-mv__img" data-mv-scenes aria-hidden="true">
       <% [
         { name: 'day', sky: 'sky', fg: 'fg' },
@@ -58,6 +56,34 @@
       </div>
       <% }) %>
     </div>
+    <%# 時間帯の初期シーン（main.js の getInitialMvScene と同じ境界）。module 読み込み前に確定してちらつきを防ぐ %>
+    <script>
+      (function () {
+        var h = new Date().getHours();
+        var start = h >= 5 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+        if (start === 'day') return;
+        var root = document.querySelector('[data-mv-scenes]');
+        if (!root) return;
+        root.querySelectorAll('[data-scene]').forEach(function (el) {
+          var on = el.getAttribute('data-scene') === start;
+          el.classList.toggle('is-active', on);
+          el.classList.toggle('is-ready', on);
+          el.querySelectorAll('img').forEach(function (img) {
+            if (on) {
+              if (img.getAttribute('data-src')) {
+                img.setAttribute('src', img.getAttribute('data-src'));
+                img.removeAttribute('data-src');
+              }
+              img.setAttribute('fetchpriority', 'high');
+            } else if (img.getAttribute('src') && !img.getAttribute('data-src')) {
+              img.setAttribute('data-src', img.getAttribute('src'));
+              img.removeAttribute('src');
+              img.removeAttribute('fetchpriority');
+            }
+          });
+        });
+      })();
+    </script>
     <div class="p-top-mv__body">
       <h1 class="p-top-mv__ttl">世界は、<br>四角い。</h1>
       <p class="p-top-mv__lead">世界中のモノは<br class="u-sp-only">コンテナに積まれ、港へ届く。<br>その「世界の入口」で働く。</p>
