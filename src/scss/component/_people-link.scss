@@ -115,7 +115,8 @@ $people-link-duration: 30s;
     flex-direction: column;
     gap: $people-link-gap;
     padding-bottom: $people-link-gap; // 1周分の長さ＝ちょうど半分になるよう、末尾にも間をとる
-    animation: c-people-link-up $people-link-duration linear infinite;
+    // 1周の枚数（--people-link-count）に比例して時間を延ばし、枚数が違う列でも同じ速さで流す
+    animation: c-people-link-up calc(#{$people-link-duration} * var(--people-link-count, 4) / 4) linear infinite;
   }
 
   &__col--down &__track {
@@ -135,8 +136,7 @@ $people-link-duration: 30s;
     }
   }
 
-  // SP の写真スライダー（Figma SP 690:7087）
-  //  写真 146×184・間 18。1枚目は見出しと同じ左位置（15）から始め、スワイプするとカードの端まで流れる（左右の余白は main.js の slidesOffset）
+  // SP の写真（Figma SP 690:7087）。写真 146×184・間 18 で、カードの端から端まで横へ流れ続ける（c-marquee）
   &__slider {
     margin: svw(24) 0 svw(38);
 
@@ -145,7 +145,14 @@ $people-link-duration: 30s;
     }
   }
 
+  // 1周分の長さに写真と写真の間も含めるため、末尾にも間をとる
+  &__slides {
+    gap: svw(18);
+    padding-right: svw(18);
+  }
+
   &__slide {
+    flex-shrink: 0;
     width: svw(146);
     aspect-ratio: 146 / 184;
     overflow: hidden;

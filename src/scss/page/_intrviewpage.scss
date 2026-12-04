@@ -648,7 +648,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      // 写真は人物が横幅の約75%の位置にいるため、SP の 375:230 の切り抜きで人物が中央に来る値
+      object-position: 96% 50%;
       background: $color-placeholder;
+
+      @include mq(pc) {
+        object-position: 50% 50%;
+      }
     }
 
     // 左から白くにじませて文字を読みやすく

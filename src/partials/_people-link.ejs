@@ -1,7 +1,7 @@
 <%#
-  社員インタビューへの導線（スタイル：scss/component/_people-link.scss、SP スライダー：main.js initPeopleLinkSwiper）
+  社員インタビューへの導線（スタイル：scss/component/_people-link.scss、SP の横の流れ：component/_marquee.scss）
   PC：左に見出し・リード・ボタン、右に人物サムネイルの2列（左の列は上へ、右の列は下へ一定の速さで流れ続ける）
-  SP：見出し・リード・ボタンの下に、縦長の写真を横に並べたスライダー（スワイプのみ・ループなし）
+  SP：見出し・リード・ボタンの下に、縦長の写真が横へ一定の速さで流れ続ける（スワイプ操作なし）
     include('partials/_people-link', { lead: '…' })
   引数
     imgs … 写真の配列（PC の2列・SP のスライダー共通）。assets/img/ からのパス。省略時は site.json の interviews のサムネイル（top/people_01〜04）
@@ -12,8 +12,13 @@
   const plLead = typeof lead !== 'undefined' ? lead : '働く人の、本当の声を聞いてみました。';
   const plHref = typeof href !== 'undefined' ? href : root + 'interview/';
   const plImgs = typeof imgs !== 'undefined' ? imgs : site.interviews.map((item) => item.img);
-  // PC 右の列は並びをずらし、左右で同じ人が横に並ばないようにする
-  const plCols = [plImgs, [...plImgs.slice(Math.ceil(plImgs.length / 2)), ...plImgs.slice(0, Math.ceil(plImgs.length / 2))]];
+  // PC の2列は前半・後半で人を分け、左右で同じ人が横に並ばないようにする
+  // 1周（写真4枚分）に満たない列は並びを繰り返して埋める
+  const plHalf = Math.ceil(plImgs.length / 2);
+  const plCols = [plImgs.slice(0, plHalf), plImgs.slice(plHalf)]
+    .map((col) => (col.length ? col : plImgs))
+    .map((col) => Array.from({ length: Math.ceil(4 / col.length) }, () => col).flat());
+  const plSlides = Array.from({ length: Math.ceil(4 / plImgs.length) }, () => plImgs).flat();
 %>
 <section class="c-people-link">
   <div class="c-people-link__body">
@@ -29,7 +34,7 @@
     <div class="c-people-link__cols">
       <% plCols.forEach((col, i) => { %>
         <div class="c-people-link__col c-people-link__col--<%= i === 0 ? 'up' : 'down' %>">
-          <ul class="c-people-link__track">
+          <ul class="c-people-link__track" style="--people-link-count: <%= col.length %>;">
             <% [...col, ...col].forEach((src) => { %>
               <li class="c-people-link__thumb"><img src="<%= assets %>img/<%= src %>" alt="" width="220" height="270" loading="lazy"></li>
             <% }) %>
@@ -38,12 +43,16 @@
       <% }) %>
     </div>
   </div>
-  <%# SP：写真のスライダー（装飾なので読み上げ対象外） %>
-  <div class="swiper c-people-link__slider" data-people-link-swiper aria-hidden="true">
-    <ul class="swiper-wrapper">
-      <% plImgs.forEach((src) => { %>
-        <li class="swiper-slide c-people-link__slide"><img src="<%= assets %>img/<%= src %>" alt="画像" width="146" height="184" loading="lazy"></li>
-      <% }) %>
-    </ul>
+  <%# SP：横に流れ続ける写真（装飾なので読み上げ対象外）。画面幅より短くならないよう、4枚に満たないときは並びを繰り返す %>
+  <div class="c-marquee c-people-link__slider" style="--marquee-duration: <%= plSlides.length * 5 %>s;" aria-hidden="true">
+    <div class="c-marquee__track">
+      <% for (let i = 0; i < 2; i++) { %>
+        <ul class="c-marquee__group c-people-link__slides">
+          <% plSlides.forEach((src) => { %>
+            <li class="c-people-link__slide"><img src="<%= assets %>img/<%= src %>" alt="" width="146" height="184" loading="lazy"></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
   </div>
 </section>

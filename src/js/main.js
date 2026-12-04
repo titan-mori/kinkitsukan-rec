@@ -177,45 +177,6 @@ function initPeopleSwiper() {
 }
 
 /**
- * 社員インタビュー導線（c-people-link）の SP 写真スライダー
- *  - スワイプのみ・ループなし・自動再生なし（ユーザー指定）。PC は1枚画像なので Swiper を外す
- *  - 写真の間はデザイン 18px を CSS の svw() と同じ比率で拡大縮小
- */
-function initPeopleLinkSwiper() {
-  const el = document.querySelector('[data-people-link-swiper]');
-  if (!el) return;
-  const pcQuery = window.matchMedia('(min-width: 897px)');
-  // デザイン px を CSS の svw() と同じ比率に（375px で等倍、540px で拡大を止める）
-  const sp = (px) => px * Math.min(window.innerWidth / 375, 540 / 375);
-  let swiper = null;
-
-  const toggle = () => {
-    if (pcQuery.matches) {
-      swiper?.destroy(true, true);
-      swiper = null;
-    } else if (!swiper) {
-      swiper = new Swiper(el, {
-        slidesPerView: 'auto',
-        spaceBetween: sp(18),
-        // 1枚目の左端・最後の右端を見出しと同じ 15px 内側にそろえる
-        slidesOffsetBefore: sp(15),
-        slidesOffsetAfter: sp(15),
-        on: {
-          beforeResize(s) {
-            s.params.spaceBetween = sp(18);
-            s.params.slidesOffsetBefore = sp(15);
-            s.params.slidesOffsetAfter = sp(15);
-          },
-        },
-      });
-    }
-  };
-
-  toggle();
-  pcQuery.addEventListener('change', toggle);
-}
-
-/**
  * よくある質問（c-faq）：<details> の開閉に高さのアニメーションを付ける
  *  - summary のクリック（Enter / Space も click になる）で既定の開閉を止め、details の高さを動かす
  *  - 開く：open を付けてから「質問だけの高さ → 全体の高さ」。閉じる：逆に動かしてから open を外す
@@ -574,7 +535,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMenu();
   initModal();
   initPeopleSwiper();
-  initPeopleLinkSwiper();
   initFaq();
   initTabs();
   initJobsNav();

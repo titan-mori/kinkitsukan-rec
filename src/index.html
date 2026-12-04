@@ -141,9 +141,10 @@
       <div class="c-marquee__track">
         <% for (let i = 0; i < 2; i++) { %>
           <ul class="c-marquee__group p-top-gallery__list"<%- i ? ' aria-hidden="true"' : '' %>>
-            <% gallery.forEach((g) => { %>
+            <%# 段差を交互に付けるため、つなぎ目で崩れないよう1グループを偶数枚（2周）にする %>
+            <% [...gallery, ...gallery].forEach((g, j) => { %>
               <li class="p-top-gallery__item">
-                <img src="<%= assets %>img/<%= g.src %>" alt="<%= i ? '' : g.alt %>" width="336" height="298" loading="lazy">
+                <img src="<%= assets %>img/<%= g.src %>" alt="<%= (i || j >= gallery.length) ? '' : g.alt %>" width="336" height="298" loading="lazy">
               </li>
             <% }) %>
           </ul>

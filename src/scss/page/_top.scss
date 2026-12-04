@@ -504,8 +504,9 @@
     }
 
     // SP: 132×128 / 132×104 / 132×116 / 104×120（上ずらし 18 / 0 / 24 / 4）
-    // PC: 336×298 / 336×326 / 336×266 / 336×298（上ずらし 0 / 60 / 0 / 60）
-    &:nth-child(1) {
+    // PC: 336×298 / 336×326 / 336×266 / 336×299（上ずらし 0 / 60 / 0 / 60）
+    // 4枚周期。1グループの枚数は偶数にする（奇数だとつなぎ目で段差が揃ってしまう）
+    &:nth-child(4n + 1) {
       height: svw(128);
       margin-top: svw(18);
 
@@ -515,7 +516,7 @@
       }
     }
 
-    &:nth-child(2) {
+    &:nth-child(4n + 2) {
       height: svw(104);
 
       @include mq(pc) {
@@ -524,7 +525,7 @@
       }
     }
 
-    &:nth-child(3) {
+    &:nth-child(4n + 3) {
       height: svw(116);
       margin-top: svw(24);
 
@@ -534,44 +535,7 @@
       }
     }
 
-    &:nth-child(4) {
-      height: svw(120);
-      margin-top: svw(4);
-
-      @include mq(pc) {
-        height: 299px;
-        margin-top: 60px;
-      }
-    }
-    &:nth-child(5) {
-      height: svw(120);
-      margin-top: svw(4);
-
-      @include mq(pc) {
-        width: 336px;
-        height: 299px;
-        margin-top: 0px;
-      }
-    }
-    &:nth-child(6) {
-      height: svw(120);
-      margin-top: svw(4);
-
-      @include mq(pc) {
-        height: 326px;
-        margin-top: 60px;
-      }
-    }
-    &:nth-child(7) {
-      height: svw(120);
-      margin-top: svw(4);
-
-      @include mq(pc) {
-        height: 266px;
-        margin-top: 0px;
-      }
-    }
-    &:nth-child(8) {
+    &:nth-child(4n) {
       height: svw(120);
       margin-top: svw(4);
 
